@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0a">
+<title>Trip 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --bg2: #141414;
+  --bg3: #1e1e1e;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0f0f0;
+  --text2: #888;
+  --text3: #555;
+  --green: #4ade80;
+  --green-dim: rgba(74,222,128,0.12);
+  --purple: #a78bfa;
+  --purple-dim: rgba(167,139,250,0.12);
+  --amber: #fbbf24;
+  --red: #f87171;
+  --mono: 'DM Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--sans); }
+
+/* LAYOUT */
+.app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+.screen { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding-bottom: 80px; }
+.screen::-webkit-scrollbar { display: none; }
+
+/* NAV */
+.nav { height: 60px; flex-shrink: 0; display: flex; align-items: center; border-top: 0.5px solid var(--border); background: var(--bg); }
+.nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0; cursor: pointer; opacity: 0.4; transition: opacity 0.15s; }
+.nav-item.active { opacity: 1; }
+.nav-icon { font-size: 18px; line-height: 1; }
+.nav-label { font-size: 10px; font-family: var(--mono); letter-spacing: 0.04em; color: var(--text2); }
+.nav-item.active .nav-label { color: var(--text); }
+
+/* HEADER */
+.page-header { padding: 52px 20px 16px; }
+.page-title { font-size: 11px; font-family: var(--mono); color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+.page-name { font-size: 22px; font-weight: 300; color: var(--text); letter-spacing: -0.02em; }
+
+/* TOTAL CARD */
+.total-card { margin: 0 16px 12px; background: var(--bg2); border: 0.5px solid var(--border2); border-radius: 16px; padding: 18px 20px; }
+.total-row { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 16px; }
+.total-label { font-size: 10px; font-family: var(--mono); color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+.total-amount { font-size: 32px; font-weight: 300; font-family: var(--mono); color: var(--text); letter-spacing: -0.03em; }
+.total-eur { font-size: 13px; font-family: var(--mono); color: var(--text2); margin-top: 2px; }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat-cell { background: var(--bg3); border-radius: 10px; padding: 10px 12px; }
+.stat-cell-label { font-size: 10px; font-family: var(--mono); color: var(--text3); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 5px; }
+.stat-cell-val { font-size: 15px; font-family: var(--mono); font-weight: 500; }
+.stat-cell-val.purple { color: var(--purple); }
+.stat-cell-val.green { color: var(--green); }
+
+/* CITY SCROLL */
+.city-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 12px; scrollbar-width: none; }
+.city-scroll::-webkit-scrollbar { display: none; }
+.city-pill { flex-shrink: 0; padding: 7px 14px; border-radius: 100px; font-size: 12px; font-family: var(--mono); cursor: pointer; border: 0.5px solid var(--border); background: transparent; color: var(--text2); white-space: nowrap; transition: all 0.15s; }
+.city-pill.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+/* CITY CARD */
+.city-card { margin: 0 16px 12px; background: var(--bg2); border: 0.5px solid var(--border); border-radius: 16px; overflow: hidden; }
+.city-card-header { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 0.5px solid var(--border); }
+.city-card-name { font-size: 14px; font-weight: 500; }
+.city-card-date { font-size: 11px; font-family: var(--mono); color: var(--text3); margin-top: 2px; }
+.city-card-total { font-family: var(--mono); font-size: 13px; color: var(--text2); }
+.group-label { padding: 8px 16px 6px; font-size: 10px; font-family: var(--mono); color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; display: flex; justify-content: space-between; background: var(--bg3); border-bottom: 0.5px solid var(--border); }
+.entry-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; border-bottom: 0.5px solid var(--border); }
+.entry-row:last-child { border-bottom: none; }
+.entry-left { display: flex; align-items: center; gap: 10px; }
+.entry-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.entry-dot.daily { background: var(--green); }
+.entry-dot.fixed { background: var(--purple); }
+.entry-name { font-size: 14px; color: var(--text); }
+.entry-meta { font-size: 11px; font-family: var(--mono); color: var(--text3); margin-top: 2px; }
+.entry-right { text-align: right; }
+.entry-orig { font-size: 14px; font-family: var(--mono); font-weight: 500; color: var(--text); }
+.entry-cny { font-size: 11px; font-family: var(--mono); color: var(--text3); margin-top: 2px; }
+.entry-del { font-size: 10px; font-family: var(--mono); color: var(--text3); cursor: pointer; margin-top: 3px; display: block; }
+.entry-del:active { color: var(--red); }
+.empty-state { padding: 32px 16px; text-align: center; font-size: 12px; font-family: var(--mono); color: var(--text3); }
+
+/* TIMELINE */
+.tl-section { margin: 0 16px 4px; }
+.tl-date-row { display: flex; align-items: center; gap: 10px; padding: 14px 0 8px; }
+.tl-date-text { font-size: 10px; font-family: var(--mono); color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+.tl-date-line { flex: 1; height: 0.5px; background: var(--border); }
+.tl-card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 4px; }
+.tl-entry { display: flex; gap: 12px; padding: 12px 14px; border-bottom: 0.5px solid var(--border); }
+.tl-entry:last-child { border-bottom: none; }
+.tl-entry-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.tl-entry-dot.daily { background: var(--green); }
+.tl-entry-dot.fixed { background: var(--purple); }
+.tl-entry-body { flex: 1; }
+.tl-entry-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.tl-entry-name { font-size: 14px; color: var(--text); }
+.tl-entry-amt { font-size: 14px; font-family: var(--mono); font-weight: 500; color: var(--text); flex-shrink: 0; }
+.tl-entry-meta { display: flex; align-items: center; gap: 5px; margin-top: 4px; flex-wrap: wrap; }
+.tl-flag { font-size: 12px; }
+.tl-city-name { font-size: 11px; font-family: var(--mono); color: var(--text3); }
+.tl-badge { font-size: 10px; font-family: var(--mono); padding: 1px 7px; border-radius: 4px; letter-spacing: 0.04em; }
+.tl-badge.daily { background: var(--green-dim); color: var(--green); }
+.tl-badge.fixed { background: var(--purple-dim); color: var(--purple); }
+.tl-cny { font-size: 11px; font-family: var(--mono); color: var(--text3); }
+.tl-sep { font-size: 10px; color: var(--text3); }
+
+/* FAB */
+.fab { position: fixed; bottom: 70px; right: 20px; width: 52px; height: 52px; border-radius: 50%; background: var(--text); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 50; transition: transform 0.12s; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+.fab:active { transform: scale(0.93); }
+.fab svg { width: 22px; height: 22px; }
+
+/* SHEET */
+.sheet-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100; align-items: flex-end; justify-content: center; }
+.sheet-overlay.open { display: flex; }
+.sheet { background: var(--bg2); border-radius: 20px 20px 0 0; padding: 20px 20px 40px; width: 100%; max-width: 430px; border-top: 0.5px solid var(--border2); max-height: 92dvh; overflow-y: auto; }
+.sheet-handle { width: 36px; height: 4px; background: var(--bg3); border-radius: 2px; margin: 0 auto 18px; }
+.sheet-title { font-size: 13px; font-family: var(--mono); color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 16px; }
+.type-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+.type-option { padding: 12px 6px; border-radius: 10px; border: 0.5px solid var(--border); background: transparent; color: var(--text2); font-size: 12px; font-family: var(--mono); cursor: pointer; text-align: center; line-height: 1.5; transition: all 0.12s; }
+.type-option.active { border-color: var(--text); background: var(--bg3); color: var(--text); }
+.field-label { font-size: 10px; font-family: var(--mono); color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; margin-top: 14px; }
+.field-label:first-of-type { margin-top: 0; }
+.sheet input, .sheet select {
+  width: 100%; padding: 12px 14px; font-size: 16px; font-family: var(--sans);
+  border: 0.5px solid var(--border2); border-radius: 10px;
+  background: var(--bg3); color: var(--text); outline: none;
+  -webkit-appearance: none; appearance: none;
+}
+.sheet input:focus, .sheet select:focus { border-color: rgba(255,255,255,0.3); }
+.sheet select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+.sheet-btns { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; margin-top: 20px; }
+.btn-cancel { padding: 14px; border-radius: 10px; border: 0.5px solid var(--border); background: transparent; color: var(--text2); font-size: 14px; font-family: var(--sans); cursor: pointer; }
+.btn-save { padding: 14px; border-radius: 10px; border: none; background: var(--text); color: var(--bg); font-size: 14px; font-weight: 500; font-family: var(--sans); cursor: pointer; }
+.btn-save:active { opacity: 0.85; }
+
+/* EXPORT */
+.export-bar { margin: 0 16px 12px; display: flex; gap: 8px; }
+.export-btn { flex: 1; padding: 11px; border-radius: 10px; border: 0.5px solid var(--border2); background: transparent; color: var(--text2); font-size: 12px; font-family: var(--mono); cursor: pointer; text-align: center; letter-spacing: 0.04em; transition: all 0.12s; }
+.export-btn:active { background: var(--bg3); color: var(--text); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="screen" id="screen-home">
+    <div class="page-header">
+      <div class="page-title">Europe Trip 2026</div>
+      <div class="page-name">5/31 → 6/15</div>
+    </div>
+    <div class="total-card">
+      <div class="total-row">
+        <div>
+          <div class="total-label">全部总和</div>
+          <div class="total-amount" id="ht-all">¥0</div>
+          <div class="total-eur" id="ht-eur">约 €0</div>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-cell">
+          <div class="stat-cell-label">固定大消费</div>
+          <div class="stat-cell-val purple" id="ht-fixed">¥0</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-cell-label">当前城市每日</div>
+          <div class="stat-cell-val green" id="ht-daily">¥0</div>
+        </div>
+      </div>
+    </div>
+    <div class="export-bar">
+      <button class="export-btn" onclick="exportCSV()">↓ 导出 CSV</button>
+      <button class="export-btn" onclick="exportText()">↓ 导出文本</button>
+    </div>
+    <div class="city-scroll" id="city-scroll"></div>
+    <div id="city-card-area"></div>
+  </div>
+
+  <div class="screen" id="screen-timeline" style="display:none">
+    <div class="page-header">
+      <div class="page-title">Timeline</div>
+      <div class="page-name">全部消费记录</div>
+    </div>
+    <div id="tl-area" style="padding:0 0 8px"></div>
+  </div>
+
+  <div class="nav">
+    <div class="nav-item active" onclick="switchScreen('home')" id="nav-home">
+      <div class="nav-icon">◈</div>
+      <div class="nav-label">概览</div>
+    </div>
+    <div class="nav-item" onclick="switchScreen('timeline')" id="nav-timeline">
+      <div class="nav-icon">≡</div>
+      <div class="nav-label">时间线</div>
+    </div>
+  </div>
+</div>
+
+<button class="fab" onclick="openSheet()" aria-label="添加消费">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2.5" stroke-linecap="round">
+    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+  </svg>
+</button>
+
+<div class="sheet-overlay" id="sheet-overlay" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">添加消费</div>
+    <div class="type-grid">
+      <div class="type-option active" id="to-daily" onclick="setType('daily')">🧾<br>每日消费</div>
+      <div class="type-option" id="to-transport" onclick="setType('transport')">🚆<br>交通</div>
+      <div class="type-option" id="to-hotel" onclick="setType('hotel')">🏨<br>酒店</div>
+    </div>
+    <div class="field-label">城市</div>
+    <select id="inp-city"></select>
+    <div class="field-label">金额</div>
+    <input type="number" id="inp-amount" placeholder="0.00" inputmode="decimal">
+    <div class="field-label">货币</div>
+    <select id="inp-currency">
+      <option value="EUR">EUR  €  欧元</option>
+      <option value="DKK">DKK  kr  丹麦克朗</option>
+      <option value="JPY">JPY  ¥  日元</option>
+      <option value="CNY">CNY  ¥  人民币</option>
+      <option value="USD">USD  $  美元</option>
+    </select>
+    <div class="field-label">描述</div>
+    <input type="text" id="inp-desc" placeholder="eg. 午餐、TGV票、Airbnb…">
+    <div class="field-label">用哪张卡</div>
+    <select id="inp-card">
+      <option value="Amex金卡">Amex 金卡</option>
+      <option value="Wise">Wise</option>
+      <option value="楽天カード">楽天カード</option>
+      <option value="现金">现金</option>
+      <option value="其他">其他</option>
+    </select>
+    <div class="sheet-btns">
+      <button class="btn-cancel" onclick="closeSheet()">取消</button>
+      <button class="btn-save" onclick="addEntry()">添加</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CITIES = [
+  { id:'transit',    name:'出发/中转',   flag:'✈️', dates:'5/31–6/1',  sub:'东京→多哈→法兰克福', defCur:'JPY' },
+  { id:'karlsruhe1', name:'卡尔斯鲁厄',  flag:'🇩🇪', dates:'6/1–6/3',   sub:'住朋友家',            defCur:'EUR' },
+  { id:'copenhagen', name:'哥本哈根',    flag:'🇩🇰', dates:'6/3–6/4',   sub:'',                    defCur:'DKK' },
+  { id:'barcelona',  name:'巴塞罗那',    flag:'🇪🇸', dates:'6/4–6/7',   sub:'',                    defCur:'EUR' },
+  { id:'milan',      name:'米兰',        flag:'🇮🇹', dates:'6/7–6/10',  sub:'住朋友家',            defCur:'EUR' },
+  { id:'nice',       name:'尼斯',        flag:'🇫🇷', dates:'6/10–6/11', sub:'',                    defCur:'EUR' },
+  { id:'paris',      name:'巴黎',        flag:'🇫🇷', dates:'6/11–6/13', sub:'',                    defCur:'EUR' },
+  { id:'karlsruhe2', name:'卡尔斯鲁厄',  flag:'🇩🇪', dates:'6/13',      sub:'朋友家',              defCur:'EUR' },
+  { id:'frankfurt',  name:'法兰克福',    flag:'🇩🇪', dates:'6/14–6/15', sub:'机场酒店',            defCur:'EUR' },
+];
+const GROUPS = {
+  daily:     { label:'每日消费', icon:'🧾', fixed:false },
+  transport: { label:'交通',    icon:'🚆', fixed:true  },
+  hotel:     { label:'酒店',    icon:'🏨', fixed:true  },
+};
+const TO_CNY = { EUR:7.8, DKK:1.05, JPY:0.048, CNY:1, USD:7.2 };
+const SYM    = { EUR:'€', DKK:'kr ', JPY:'¥', CNY:'¥', USD:'$' };
+
+function toCNY(a,c){ return a*(TO_CNY[c]||1); }
+function fmtOrig(a,c){ return (SYM[c]||'')+parseFloat(a).toLocaleString('zh-CN',{minimumFractionDigits:0,maximumFractionDigits:2}); }
+function fmtCNY(v){ return '¥'+Math.round(v).toLocaleString('zh-CN'); }
+
+let entries=[];
+try{ entries=JSON.parse(localStorage.getItem('eu_trip_2026')||'[]'); }catch(e){}
+let activeCity=CITIES[0].id;
+let currentType='daily';
+let currentScreen='home';
+
+function save(){ try{ localStorage.setItem('eu_trip_2026',JSON.stringify(entries)); }catch(e){} }
+
+function setType(t){
+  currentType=t;
+  ['daily','transport','hotel'].forEach(k=>{
+    document.getElementById('to-'+k).classList.toggle('active',k===t);
+  });
+}
+
+function switchScreen(s){
+  currentScreen=s;
+  document.getElementById('screen-home').style.display=s==='home'?'':'none';
+  document.getElementById('screen-timeline').style.display=s==='timeline'?'':'none';
+  document.getElementById('nav-home').classList.toggle('active',s==='home');
+  document.getElementById('nav-timeline').classList.toggle('active',s==='timeline');
+  if(s==='timeline') renderTimeline();
+}
+
+function buildCitySelect(){
+  const city=CITIES.find(c=>c.id===activeCity);
+  document.getElementById('inp-city').innerHTML=
+    CITIES.map(c=>`<option value="${c.id}">${c.flag} ${c.name} (${c.dates})</option>`).join('');
+  document.getElementById('inp-city').value=activeCity;
+  if(city) document.getElementById('inp-currency').value=city.defCur;
+}
+
+function renderChips(){
+  document.getElementById('city-scroll').innerHTML=
+    CITIES.map(c=>`<div class="city-pill${c.id===activeCity?' active':''}" onclick="selectCity('${c.id}')">${c.flag} ${c.name}</div>`).join('');
+}
+
+function selectCity(id){ activeCity=id; renderChips(); renderCityCard(); updateStats(); }
+
+function renderCityCard(){
+  const city=CITIES.find(c=>c.id===activeCity);
+  const cityEntries=entries.filter(e=>e.cityId===activeCity);
+  const cityTotal=cityEntries.reduce((s,e)=>s+toCNY(e.amount,e.currency),0);
+
+  let html=`<div class="city-card">
+    <div class="city-card-header">
+      <div>
+        <div class="city-card-name">${city.flag} ${city.name}${city.sub?' · '+city.sub:''}</div>
+        <div class="city-card-date">${city.dates}</div>
+      </div>
+      <div class="city-card-total">${fmtCNY(cityTotal)}</div>
+    </div>`;
+
+  if(!cityEntries.length){
+    html+=`<div class="empty-state">这个城市还没有记录</div>`;
+  } else {
+    ['transport','hotel','daily'].forEach(type=>{
+      const group=cityEntries.filter(e=>e.type===type);
+      if(!group.length) return;
+      const g=GROUPS[type];
+      const gTotal=group.reduce((s,e)=>s+toCNY(e.amount,e.currency),0);
+      html+=`<div class="group-label"><span>${g.icon} ${g.label}</span><span>${fmtCNY(gTotal)}</span></div>`;
+      group.forEach(e=>{
+        html+=`<div class="entry-row">
+          <div class="entry-left">
+            <div class="entry-dot ${g.fixed?'fixed':'daily'}"></div>
+            <div>
+              <div class="entry-name">${e.desc}</div>
+              <div class="entry-meta">${e.card} · ${e.time||''}</div>
+            </div>
+          </div>
+          <div class="entry-right">
+            <div class="entry-orig">${fmtOrig(e.amount,e.currency)}</div>
+            <div class="entry-cny">≈ ${fmtCNY(toCNY(e.amount,e.currency))}</div>
+            <span class="entry-del" onclick="delEntry(${e.id})">删除</span>
+          </div>
+        </div>`;
+      });
+    });
+  }
+  html+=`</div>`;
+  document.getElementById('city-card-area').innerHTML=`<div style="margin:0 16px">${html}</div>`;
+}
+
+function renderTimeline(){
+  const sorted=[...entries].sort((a,b)=>b.id-a.id);
+  if(!sorted.length){
+    document.getElementById('tl-area').innerHTML='<div class="empty-state" style="padding:60px 0">还没有任何消费记录</div>';
+    return;
+  }
+  const days={};
+  sorted.forEach(e=>{ const d=e.dateStr||'未知日期'; if(!days[d]) days[d]=[]; days[d].push(e); });
+  let html='';
+  Object.entries(days).forEach(([day,items])=>{
+    html+=`<div class="tl-section">
+      <div class="tl-date-row">
+        <div class="tl-date-text">${day}</div>
+        <div class="tl-date-line"></div>
+      </div>
+      <div class="tl-card">`;
+    items.forEach(e=>{
+      const city=CITIES.find(c=>c.id===e.cityId)||{flag:'📍',name:e.cityId};
+      const g=GROUPS[e.type]||GROUPS.daily;
+      html+=`<div class="tl-entry">
+        <div class="tl-entry-dot ${g.fixed?'fixed':'daily'}"></div>
+        <div class="tl-entry-body">
+          <div class="tl-entry-top">
+            <div class="tl-entry-name">${e.desc}</div>
+            <div class="tl-entry-amt">${fmtOrig(e.amount,e.currency)}</div>
+          </div>
+          <div class="tl-entry-meta">
+            <span class="tl-flag">${city.flag}</span>
+            <span class="tl-city-name">${city.name}</span>
+            <span class="tl-sep">·</span>
+            <span class="tl-badge ${g.fixed?'fixed':'daily'}">${g.fixed?'固定消费':'每日消费'}</span>
+            <span class="tl-sep">·</span>
+            <span class="tl-cny">≈${fmtCNY(toCNY(e.amount,e.currency))}</span>
+          </div>
+        </div>
+      </div>`;
+    });
+    html+=`</div></div>`;
+  });
+  document.getElementById('tl-area').innerHTML=html;
+}
+
+function delEntry(id){
+  entries=entries.filter(e=>e.id!==id);
+  save(); renderCityCard(); updateStats();
+  if(currentScreen==='timeline') renderTimeline();
+}
+
+function updateStats(){
+  const allCNY=entries.reduce((s,e)=>s+toCNY(e.amount,e.currency),0);
+  document.getElementById('ht-all').textContent=fmtCNY(allCNY);
+  document.getElementById('ht-eur').textContent='约 €'+Math.round(allCNY/7.8).toLocaleString('zh-CN');
+  const fixedCNY=entries.filter(e=>GROUPS[e.type]?.fixed).reduce((s,e)=>s+toCNY(e.amount,e.currency),0);
+  document.getElementById('ht-fixed').textContent=fmtCNY(fixedCNY);
+  const dailyCNY=entries.filter(e=>e.cityId===activeCity&&e.type==='daily').reduce((s,e)=>s+toCNY(e.amount,e.currency),0);
+  document.getElementById('ht-daily').textContent=fmtCNY(dailyCNY);
+}
+
+function openSheet(){ buildCitySelect(); document.getElementById('sheet-overlay').classList.add('open'); }
+function closeSheet(){ document.getElementById('sheet-overlay').classList.remove('open'); }
+
+function addEntry(){
+  const amount=parseFloat(document.getElementById('inp-amount').value);
+  if(!amount||amount<=0){ alert('请输入金额'); return; }
+  const now=new Date();
+  entries.unshift({
+    id: Date.now(),
+    cityId: document.getElementById('inp-city').value,
+    type: currentType,
+    amount,
+    currency: document.getElementById('inp-currency').value,
+    desc: document.getElementById('inp-desc').value||GROUPS[currentType].label,
+    card: document.getElementById('inp-card').value,
+    time: now.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}),
+    dateStr: now.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'short'}),
+  });
+  save();
+  activeCity=document.getElementById('inp-city').value;
+  closeSheet();
+  document.getElementById('inp-amount').value='';
+  document.getElementById('inp-desc').value='';
+  renderChips(); renderCityCard(); updateStats();
+}
+
+renderChips(); renderCityCard(); updateStats();
+
+function exportCSV(){
+  if(!entries.length){ alert('还没有任何记录'); return; }
+  const header='日期,城市,国旗,类型,描述,金额,货币,约人民币,用卡';
+  const rows=entries.map(e=>{
+    const city=CITIES.find(c=>c.id===e.cityId)||{name:e.cityId,flag:''};
+    const g=GROUPS[e.type]||GROUPS.daily;
+    return [
+      e.dateStr||'',
+      city.name,
+      city.flag,
+      g.label,
+      '"'+(e.desc||'').replace(/"/g,'""')+'"',
+      e.amount,
+      e.currency,
+      Math.round(toCNY(e.amount,e.currency)),
+      e.card||''
+    ].join(',');
+  });
+  const csv='\uFEFF'+header+'\n'+rows.join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='trip2026_'+new Date().toLocaleDateString('zh-CN').replace(/\//g,'-')+'.csv';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+function exportText(){
+  if(!entries.length){ alert('还没有任何记录'); return; }
+  const allCNY=entries.reduce((s,e)=>s+toCNY(e.amount,e.currency),0);
+  const fixedCNY=entries.filter(e=>GROUPS[e.type]?.fixed).reduce((s,e)=>s+toCNY(e.amount,e.currency),0);
+  const dailyCNY=entries.filter(e=>!GROUPS[e.type]?.fixed).reduce((s,e)=>s+toCNY(e.amount,e.currency),0);
+
+  let txt='欧洲之旅 2026 消费汇总\n';
+  txt+='导出时间：'+new Date().toLocaleString('zh-CN')+'\n';
+  txt+='────────────────────────────────\n';
+  txt+='全部总和：'+fmtCNY(allCNY)+'（约 €'+Math.round(allCNY/7.8).toLocaleString()+'）\n';
+  txt+='固定大消费：'+fmtCNY(fixedCNY)+'\n';
+  txt+='每日消费合计：'+fmtCNY(dailyCNY)+'\n';
+  txt+='────────────────────────────────\n\n';
+
+  CITIES.forEach(city=>{
+    const ces=entries.filter(e=>e.cityId===city.id);
+    if(!ces.length) return;
+    const ct=ces.reduce((s,e)=>s+toCNY(e.amount,e.currency),0);
+    txt+=city.flag+' '+city.name+'（'+city.dates+'）  '+fmtCNY(ct)+'\n';
+    ['transport','hotel','daily'].forEach(type=>{
+      const g=GROUPS[type];
+      const ge=ces.filter(e=>e.type===type);
+      if(!ge.length) return;
+      txt+='  【'+g.label+'】\n';
+      ge.forEach(e=>{
+        txt+='  '+fmtOrig(e.amount,e.currency)+'  ≈'+fmtCNY(toCNY(e.amount,e.currency))+'  '+e.desc+'  '+e.card+'\n';
+      });
+    });
+    txt+='\n';
+  });
+
+  const blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='trip2026_'+new Date().toLocaleDateString('zh-CN').replace(/\//g,'-')+'.txt';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+</script>
+</body>
+</html>
